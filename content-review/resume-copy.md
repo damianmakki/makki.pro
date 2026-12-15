@@ -259,6 +259,16 @@ Run Ruckus Labs, a small design studio spanning design and development. Bring to
 
 **Verify:** Confirm services, role title, and ongoing dates. Candidate wording; confirm every contribution and deliverable before approval.
 
+### Limen
+
+Designer and Developer · 2026
+
+**Status:** draft
+
+Designed and developed Limen, adapting Mac desktop controls for touch, keyboard, the Siri Remote, and spatial windows.
+
+**Verify:** Confirm the role and the 2026 project year before publishing the longer description.
+
 ### Trace
 
 Designer and Developer · 2026

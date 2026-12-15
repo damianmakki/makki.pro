@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-08",
+  "updated": "2026-12-14",
   "name": "Damian Makki",
   "email": "damian@makki.pro",
   "url": "https://makki.pro",
@@ -261,6 +261,16 @@
           "description": "Run Ruckus Labs, a small design studio spanning design and development. Bring together visual thinking and implementation across client work and independent projects.",
           "reviewStatus": "draft",
           "reviewNotes": "Confirm services, role title, and ongoing dates. Candidate wording; confirm every contribution and deliverable before approval."
+        },
+        {
+          "name": "Limen",
+          "role": "Designer and Developer",
+          "dates": "2026",
+          "url": "https://ruckuslabs.co/limen/",
+          "summary": "A remote desktop app for controlling a Mac from an iPhone, iPad, Apple TV, Apple Vision Pro, or another Mac.",
+          "description": "Designed and developed Limen, adapting Mac desktop controls for touch, keyboard, the Siri Remote, and spatial windows.",
+          "reviewStatus": "draft",
+          "reviewNotes": "Confirm the role and the 2026 project year before publishing the longer description."
         },
         {
           "name": "Trace",
