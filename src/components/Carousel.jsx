@@ -2,6 +2,9 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import RuckusLabsLogo from '../images/carousel/ruckus-labs.svg';
 import TraceLogo from '../images/carousel/trace.svg';
 import SomaticLogo from '../images/carousel/somatic.svg';
+import LimenIcon from '../images/carousel/limen-icon.png';
+import LimenLogo from '../images/carousel/limen.svg';
+import LimenHero from '../images/carousel/limen-hero.jpg';
 import VeryCoolWeekly from '../images/carousel/verycoolweekly.svg';
 
 
@@ -22,17 +25,31 @@ const CARDS = [
   },
   {
     type: 'full-bleed',
-    title: 'Trace',
-    href: 'https://www.ruckuslabs.co/trace',
-    image: TraceLogo,
-    bg: '#fff',
-  },
-  {
-    type: 'full-bleed',
     title: 'Somatic',
     image: SomaticLogo,
     href: 'https://www.ruckuslabs.co/somatic',
     bg: '#ffffff',
+  },
+  {
+    type: 'full-bleed',
+    title: 'Limen',
+    href: 'https://ruckuslabs.co/limen/',
+    image: LimenLogo,
+    icon: LimenIcon,
+    bg: 'radial-gradient(#00223324 0.65px, transparent 0.9px) 0 0 / 9px 9px, linear-gradient(#ddff55, #c0d6ea)',
+    preview: {
+      image: LimenHero,
+      alt: 'Limen on iPad, MacBook, and iPhone',
+      byline: 'Remote desktop for iPhone, iPad, Mac, Apple TV, and Apple Vision Pro.',
+      project: 'https://ruckuslabs.co/work/limen/',
+    },
+  },
+  {
+    type: 'full-bleed',
+    title: 'Trace',
+    href: 'https://www.ruckuslabs.co/trace',
+    image: TraceLogo,
+    bg: '#fff',
   },
   {
     type: 'full-bleed',
@@ -42,18 +59,62 @@ const CARDS = [
   },
 ];
 
+function ProjectPreview({ card, onClose }) {
+  const dialog = useRef(null);
+
+  useEffect(() => {
+    dialog.current.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="project-preview"
+      aria-labelledby="preview-title"
+      aria-describedby="preview-byline"
+      onClose={onClose}
+      onClick={event => {
+        if (event.target === dialog.current) dialog.current.close();
+      }}
+    >
+      <div>
+        <button className="preview-close" type="button" aria-label="Close preview" onClick={() => dialog.current.close()}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <img src={card.preview.image} alt={card.preview.alt} width="1800" height="980" />
+        <div className="preview-body">
+          <h2 id="preview-title">{card.title}</h2>
+          <p id="preview-byline">{card.preview.byline}</p>
+          <div className="preview-actions">
+            <a href={card.href}>Visit {card.title} <span aria-hidden="true">↗</span></a>
+            <a href={card.preview.project}>View project <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 export default function Carousel() {
   const [index, setIndex] = useState(0);
   const [perView, setPerView] = useState(2);
+  const [preview, setPreview] = useState(null);
   const trackRef = useRef(null);
-  const carouselRef = useRef(null);
 
   const pages = Math.max(1, CARDS.length - perView + 1);
 
   const layout = useCallback(() => {
-    if (!carouselRef.current) return;
-    const w = carouselRef.current.clientWidth;
-    setPerView(w < 560 ? 1 : 2);
+    const track = trackRef.current;
+    const card = track?.firstElementChild;
+    if (!card) return;
+    const width = card.getBoundingClientRect().width;
+    const gap = parseFloat(getComputedStyle(track).columnGap);
+    const visible = width * 2 + gap <= track.clientWidth ? 2 : 1;
+    setPerView(visible);
+    setIndex(i => Math.min(i, CARDS.length - visible));
+    track.style.setProperty('--slide-step', `${width + gap}px`);
   }, []);
 
   useEffect(() => {
@@ -61,17 +122,6 @@ export default function Carousel() {
     window.addEventListener('resize', layout);
     return () => window.removeEventListener('resize', layout);
   }, [layout]);
-
-  useEffect(() => {
-    if (!trackRef.current) return;
-    // Get the first card's width to calculate transform
-    const card = trackRef.current.children[0];
-    if (!card) return;
-    const cardW = card.getBoundingClientRect().width;
-    const gap = 14;
-    const clamped = Math.min(index, pages - 1);
-    trackRef.current.style.transform = `translateX(${-(clamped * (cardW + gap))}px)`;
-  }, [index, perView, pages]);
 
   const go = (i) => setIndex(Math.max(0, Math.min(i, pages - 1)));
 
@@ -121,7 +171,6 @@ export default function Carousel() {
 
       <div
         className="carousel"
-        ref={carouselRef}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
@@ -131,15 +180,27 @@ export default function Carousel() {
         role="region"
         aria-label="Featured projects"
       >
-        <div className="carousel-track" ref={trackRef}>
-          {CARDS.map((card, i) => {
+        <div className="carousel-track" ref={trackRef} style={{ transform: `translateX(calc(${-index} * var(--slide-step)))` }}>
+          {CARDS.map(card => {
             const Tag = card.href ? 'a' : 'div';
             return (
-              <Tag key={i} className={`card card-${card.type}`} {...(card.href && { href: card.href })}>
+              <Tag
+                key={card.title}
+                className={`card card-${card.type}`}
+                href={card.href}
+                aria-haspopup={card.preview ? 'dialog' : undefined}
+                onClick={card.preview ? event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  setPreview(card);
+                } : undefined}
+              >
                 <div className="card-media">
                   {card.type === 'full-bleed' && (
                     <div className="full-bleed-container" style={{ background: card.bg || 'var(--bg-elev)' }}>
+                      {card.icon && <img src={card.icon} alt="" className="card-app-icon" draggable="false" />}
                       <img src={card.image} alt={card.title} className="full-bleed-image" draggable="false" />
+                      {card.preview && <span className="preview-hint" aria-hidden="true">+</span>}
                     </div>
                   )}
                   {card.type === 'standard' && (
@@ -168,6 +229,7 @@ export default function Carousel() {
           />
         ))}
       </div>
+      {preview && <ProjectPreview card={preview} onClose={() => setPreview(null)} />}
     </section>
   );
 }
